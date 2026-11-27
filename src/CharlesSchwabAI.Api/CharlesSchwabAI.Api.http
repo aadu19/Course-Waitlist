@@ -1,0 +1,33 @@
+@CharlesSchwabAI.Api_HostAddress = http://localhost:5050
+
+GET {{CharlesSchwabAI.Api_HostAddress}}/
+Accept: application/json
+
+###
+
+POST {{CharlesSchwabAI.Api_HostAddress}}/api/courses
+Content-Type: application/json
+
+{
+  "code": "CS101",
+  "title": "Foundations"
+}
+
+###
+
+POST {{CharlesSchwabAI.Api_HostAddress}}/api/learners
+Content-Type: application/json
+
+{
+  "name": "Ada"
+}
+
+###
+
+POST {{CharlesSchwabAI.Api_HostAddress}}/api/offerings
+Content-Type: application/json
+
+{
+  "courseId": 1,
+  "capacity": 25
+}
