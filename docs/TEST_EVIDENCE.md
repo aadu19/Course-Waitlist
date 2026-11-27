@@ -6,11 +6,11 @@
 - **Target framework:** `net10.0`.
 - **SDK used:** .NET SDK `10.0.404`, verified by running `& "$env:TEMP\dotnet-sdk10-next\dotnet.exe" --version`.
 - **SDK location:** Temporary SDK at `%TEMP%\dotnet-sdk10-next`; a system-wide .NET SDK was unavailable.
-- The final recorded test run was performed after the review-feedback code changes and before adding this documentation-only file.
+- The latest recorded test run was performed after adding Swagger UI and OpenAPI support. It used a clean temporary copy because the API process started for manual testing held its build outputs open in the repository directory.
 
 ## 2. Test framework and dependencies
 
-The test project uses xUnit `2.9.3`, `xunit.runner.visualstudio` `3.1.4`, and `Microsoft.NET.Test.Sdk` `17.14.1`. HTTP integration tests use `Microsoft.AspNetCore.Mvc.Testing` `10.0.4`. Persistence tests use SQLite through the API project's EF Core SQLite dependency, `Microsoft.EntityFrameworkCore.Sqlite` `10.0.4`; `SQLitePCLRaw.bundle_e_sqlite3` is `2.1.13`. `coverlet.collector` `6.0.4` is referenced, but no coverage report was generated.
+The API uses `Swashbuckle.AspNetCore` `11.0.1` for the Development/Testing Swagger UI and OpenAPI document. The test project uses xUnit `2.9.3`, `xunit.runner.visualstudio` `3.1.4`, and `Microsoft.NET.Test.Sdk` `17.14.1`. HTTP integration tests use `Microsoft.AspNetCore.Mvc.Testing` `10.0.4`. Persistence tests use SQLite through the API project's EF Core SQLite dependency, `Microsoft.EntityFrameworkCore.Sqlite` `10.0.4`; `SQLitePCLRaw.bundle_e_sqlite3` is `2.1.13`. `coverlet.collector` `6.0.4` is referenced, but no coverage report was generated.
 
 Service tests use separate temporary SQLite files. API tests use a shared in-memory SQLite database per test factory.
 
@@ -26,9 +26,19 @@ The test command used for the suite was:
 |---|---|
 | After concurrency-focused test additions | 19 passed, 0 failed, 0 skipped |
 | After acceptance-criteria test additions | 22 passed, 0 failed, 0 skipped |
-| Final run after selected review feedback | 27 passed, 0 failed, 0 skipped; duration 8 seconds |
+| After selected review feedback | 27 passed, 0 failed, 0 skipped; duration 8 seconds |
+| Latest run after Swagger/OpenAPI support | 28 passed, 0 failed, 0 skipped; duration 11 seconds |
 
-The final run discovered 27 test cases in one test assembly. Earlier attempts during test editing included compile errors and one assertion failure (26 passed, 1 failed): the test compared a lower-case course code even though the service normalizes codes to uppercase. The test data was corrected; the final run passed.
+The latest run discovered 28 test cases in one test assembly. It ran in a clean temporary copy of the current source, excluding Git metadata, build output, and databases, so the API instance on port 5000 could remain running. An initial in-place test attempt could not copy the API executable/DLL because that running process held the files open; no tests ran in that attempt. Earlier attempts during test editing included compile errors and one assertion failure (26 passed, 1 failed): the test compared a lower-case course code even though the service normalizes codes to uppercase. The test data was corrected; the latest run passed.
+
+The latest test command was run from that temporary copy:
+
+```powershell
+$dotnet = Join-Path $env:TEMP 'dotnet-sdk10-next\dotnet.exe'
+& $dotnet test .\CharlesSchwabAI.sln
+```
+
+For the Swagger smoke test, the API ran from the temporary copy in Development at `http://localhost:5051` with a temporary SQLite database. `GET /swagger` returned HTTP 200; `GET /swagger/v1/swagger.json` returned OpenAPI 3.0.4 and contained `/api/offerings/{offeringId}/enrollments`.
 
 The concurrency-focused tests were also run using this PowerShell loop:
 
@@ -36,7 +46,7 @@ The concurrency-focused tests were also run using this PowerShell loop:
 $dotnet = "$env:TEMP\dotnet-sdk10-next\dotnet.exe"; for ($run = 1; $run -le 5; $run++) { Write-Output "Concurrency test pass $run"; & $dotnet test "D:\AIRepo\CharlesSchwabAI\tests\CharlesSchwabAI.Tests\CharlesSchwabAI.Tests.csproj" --no-build --no-restore --filter "FullyQualifiedName~Concurrent"; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
 ```
 
-At that stage, six enrollment/drop concurrency tests passed in each of five consecutive runs. Three concurrent catalog-duplicate tests were added afterward; they passed in the final 27-test suite, but were not included in that five-run filtered repetition.
+At that stage, six enrollment/drop concurrency tests passed in each of five consecutive runs. Three concurrent catalog-duplicate tests were added afterward; they passed in the then-current 27-test suite, but were not included in that five-run filtered repetition.
 
 Formatting was checked with:
 
@@ -44,11 +54,11 @@ Formatting was checked with:
 & "$env:TEMP\dotnet-sdk10-next\dotnet.exe" format "D:\AIRepo\CharlesSchwabAI\CharlesSchwabAI.sln" --verify-no-changes --no-restore
 ```
 
-Result: exited successfully with no formatting changes reported.
+Result: exited successfully with no formatting changes reported. After Swagger changes, formatting verification was repeated in the clean temporary copy and also exited successfully.
 
 ## 4. Acceptance-criteria traceability
 
-All tests below were included in the final 27-test run unless marked otherwise.
+All assessment tests below were included in the latest 28-test run unless marked otherwise.
 
 | # | Acceptance criterion | Test evidence |
 |---:|---|---|
@@ -73,6 +83,8 @@ All tests below were included in the final 27-test run unless marked otherwise.
 | 19 | Concurrent drop/promotion and enrollment/drop preserve consistency | `ConcurrentDropsPromoteAtMostOneWaitlistedLearner`; `ConcurrentDropsForDifferentLearnersPromoteAWaitlistedLearnerOnlyOnce`; `ConcurrentEnrollmentAndDropPreserveFifoPromotionAndCapacity` |
 
 Additional verified cases include positive capacity validation and the database check (`InvalidCapacityReturnsBadRequest`, `DatabaseRejectsNonPositiveOfferingCapacity`), capacity above 10,000 (`PositiveCapacityAboveTenThousandIsAccepted`), atomic rollback after failed promotion (`FailedPromotionRollsBackTheDrop`), and SQLite lock contention mapping (`SqliteWriterContentionReturnsServiceUnavailable`).
+
+`SwaggerUiAndOpenApiDocumentAreAvailableInTesting` verifies the Swagger UI and OpenAPI document are served in Testing and that the document includes the enrollment route.
 
 ## 5. Important edge cases exercised
 
@@ -99,3 +111,4 @@ Additional verified cases include positive capacity validation and the database 
 - Prerequisite cycles are not rejected or tested. Course completion provenance is trusted and not validated by these tests.
 - No code-coverage report was produced. A passing test suite is not proof of exhaustive behavior or coverage.
 - Criterion 16 is verified through the unique database constraint and post-operation state assertions; there is no separate API test that attempts to create both statuses in one learner/offering through the service.
+- Swagger was smoke-tested in Development and covered by an integration test in Testing; no separate production-startup test was run to assert that Swagger endpoints are unavailable there.

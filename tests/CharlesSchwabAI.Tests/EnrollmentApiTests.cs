@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using CharlesSchwabAI.Api.Domain;
 using CharlesSchwabAI.Api.Models;
 using CharlesSchwabAI.Api.Services;
@@ -9,6 +10,24 @@ namespace CharlesSchwabAI.Tests;
 
 public sealed class EnrollmentApiTests
 {
+    [Fact]
+    public async Task SwaggerUiAndOpenApiDocumentAreAvailableInTesting()
+    {
+        using var factory = new EnrollmentApiFactory();
+        using var client = factory.CreateClient();
+
+        var uiResponse = await client.GetAsync("/swagger/index.html");
+        var documentResponse = await client.GetAsync("/swagger/v1/swagger.json");
+        using var document = JsonDocument.Parse(
+            await documentResponse.Content.ReadAsStringAsync());
+
+        Assert.Equal(HttpStatusCode.OK, uiResponse.StatusCode);
+        Assert.True(documentResponse.IsSuccessStatusCode);
+        Assert.True(document.RootElement
+            .GetProperty("paths")
+            .TryGetProperty("/api/offerings/{offeringId}/enrollments", out _));
+    }
+
     [Fact]
     public async Task InvalidCapacityReturnsBadRequest()
     {

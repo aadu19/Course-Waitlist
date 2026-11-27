@@ -11,6 +11,7 @@ The API registers a learner in a course offering when capacity is available; oth
 - `CatalogService` creates and reads learners, courses, offerings, prerequisites, and course completions. It also validates catalog inputs and maps SQLite uniqueness conflicts to domain conflicts.
 - `EnrollmentDbContext` is the persistence boundary: services use EF Core `DbSet`s directly. There is no separate repository layer.
 - `DomainExceptionMiddleware` maps domain errors to HTTP responses and SQLite busy/locked errors to `503 Service Unavailable`.
+- Swashbuckle serves Swagger UI and the OpenAPI document in Development and Testing environments; these endpoints are not enabled in Production.
 
 ## 3. Domain and persistence model
 

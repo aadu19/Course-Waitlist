@@ -12,10 +12,18 @@ builder.Services.AddDbContext<EnrollmentDbContext>(options =>
 builder.Services.AddScoped<CatalogService>();
 builder.Services.AddScoped<IEnrollmentService, EnrollmentService>();
 builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
 app.UseMiddleware<DomainExceptionMiddleware>();
+
+if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 await using (var scope = app.Services.CreateAsyncScope())
 {

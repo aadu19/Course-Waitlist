@@ -2,7 +2,7 @@
 
 ## Evidence and attribution
 
-Quoted prompts below are verbatim excerpts from the conversation; longer prompts are excerpted, not reconstructed. AI response descriptions are concise summaries, not quotations. The listed files were checked in the workspace. Git was unavailable in the environment, so this is not a commit- or diff-based authorship report.
+Quoted prompts below are verbatim excerpts from the conversation; longer prompts are excerpted, not reconstructed. AI response descriptions are concise summaries, not quotations. The listed files were checked in the workspace. Git was unavailable when this record was first assembled; the project was later initialized and pushed after the user requested it. Commit history does not establish which individual lines were AI-authored.
 
 The user supplied the assessment requirements, business assumptions, scope constraints, approvals, and later selected the code-review feedback to address. The AI produced analysis, design and plan drafts, implementation/test edits, review comments, and documentation edits. User approval or selection is recorded as a decision, not as independent technical verification.
 
@@ -152,6 +152,18 @@ No engineering suggestion is explicitly recorded as rejected in the available co
 - **Independent verification:** Workspace paths and `docs/DESIGN.md` were inspected while drafting. This documentation-only change was not followed by a test run.
 - **Outcome:** The record distinguishes user requirements/decisions from AI-generated changes and does not claim that approval alone constitutes verification.
 
+## 13. Swagger UI and OpenAPI
+
+- **Objective:** Let the user explore and call the API through Swagger UI.
+- **Prompt used:** “can we configure openApi to test from swagger”
+- **AI response:** Added Swashbuckle to serve Swagger UI and an OpenAPI document in Development and Testing, kept those endpoints disabled in Production, and documented the local Swagger URL.
+- **Files affected:** `src/CharlesSchwabAI.Api/CharlesSchwabAI.Api.csproj`, `src/CharlesSchwabAI.Api/Program.cs`, `tests/CharlesSchwabAI.Tests/EnrollmentApiTests.cs`, `README.md`, `docs/DESIGN.md`, `docs/TEST_EVIDENCE.md`, and this file.
+- **Suggestions accepted:** The user requested Swagger/OpenAPI configuration for interactive API testing.
+- **Suggestions modified:** Swagger was limited to Development and Testing rather than being exposed in Production.
+- **Suggestions rejected:** None recorded.
+- **Independent verification:** In a clean temporary source copy, .NET SDK 10.0.404 ran the full suite: 28 passed, 0 failed, 0 skipped. Formatting verification also passed. A Development smoke test returned HTTP 200 from `/swagger`; the OpenAPI 3.0.4 document included the enrollment path. An in-place test attempt was blocked by the user's running API locking build output, so validation was rerun in the temporary copy.
+- **Outcome:** Swagger UI is available at `/swagger` in Development and Testing. Production availability was not separately tested; the environment check in `Program.cs` excludes Production.
+
 ## Verification ledger
 
 Verification commands below were actually executed using the temporary .NET 10 SDK at `%TEMP%\dotnet-sdk10-next\dotnet.exe`; a system-wide .NET SDK was unavailable.
@@ -177,6 +189,12 @@ Result: 22 passed, 0 failed, 0 skipped.
 ```
 
 Result: 27 passed, 0 failed, 0 skipped.
+
+**V4 — after Swagger/OpenAPI support**
+
+The solution test command was run in a clean temporary source copy with the .NET SDK 10.0.404.
+
+Result: 28 passed, 0 failed, 0 skipped. The Swagger smoke test returned HTTP 200 for `/swagger` and confirmed the OpenAPI document contains the enrollment operation path.
 
 **F1 — formatting verification**
 

@@ -71,9 +71,12 @@ dotnet build .\CharlesSchwabAI.sln --no-restore
 Start the API on a known local address:
 
 ```powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
 $env:ASPNETCORE_URLS = "http://localhost:5000"
 dotnet run --no-launch-profile --project .\src\CharlesSchwabAI.Api\CharlesSchwabAI.Api.csproj
 ```
+
+Open Swagger UI at `http://localhost:5000/swagger` to explore and call the API. The OpenAPI document is available at `/swagger/v1/swagger.json`. Swagger is enabled only in Development and Testing environments.
 
 The application creates `enrollment.db` in its current working directory at startup using EF Core `EnsureCreatedAsync`. The default connection string sets a 30-second SQLite timeout. Schema migrations are not configured.
 
@@ -161,7 +164,7 @@ Run the xUnit service and API integration tests from the repository root:
 dotnet test .\CharlesSchwabAI.sln
 ```
 
-The recorded final run used .NET SDK 10.0.404 and reported 27 passed, 0 failed, and 0 skipped. See [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md) for commands, acceptance-criteria traceability, concurrency results, and remaining test gaps.
+The latest recorded run used .NET SDK 10.0.404 and reported 28 passed, 0 failed, and 0 skipped. See [docs/TEST_EVIDENCE.md](docs/TEST_EVIDENCE.md) for commands, acceptance-criteria traceability, concurrency results, and remaining test gaps.
 
 ## Known limitations
 
